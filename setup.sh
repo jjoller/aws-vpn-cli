@@ -26,6 +26,12 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
 
+# The build links against the apt packages checked below, so use the system
+# toolchain even when Homebrew or conda put their own pkg-config/gcc first on
+# PATH: their pkg-config searches only their own prefix and reports the apt
+# libraries as missing.
+PATH="/usr/bin:/bin:$PATH"
+
 # The openvpn release this repo patches. Bumping it means dropping in a matching
 # openvpn-v<VER>-aws.patch and changing this line -- nothing else.
 VER="${OPENVPN_VERSION:-2.6.12}"

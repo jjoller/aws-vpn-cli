@@ -249,8 +249,15 @@ fi
 # ---------------------------------------------------- 4. passwordless sudo ----
 if [ "$DO_NOPASSWD" -eq 1 ]; then
   step "Passwordless activation"
+
+  # A pull that changes the root-side scripts leaves the installed copies
+  # behind, and those are what run.
+  installed_scripts_current() {
+    cmp -s vpn-phase2.sh /usr/local/lib/aws-vpn/vpn-phase2.sh &&
+      cmp -s vpn-updown.sh /usr/local/lib/aws-vpn/vpn-updown.sh
+  }
   if [ -d /usr/local/lib/aws-vpn ]; then
-    if [ "$BUILT" -eq 1 ] || [ "$CONFIG_CHANGED" -eq 1 ]; then
+    if [ "$BUILT" -eq 1 ] || [ "$CONFIG_CHANGED" -eq 1 ] || ! installed_scripts_current; then
       info "already installed, refreshing the root-owned copies"
       sudo ./install-nopasswd.sh
     else

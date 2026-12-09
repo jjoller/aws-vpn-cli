@@ -128,7 +128,10 @@ connect_once() {
       --auth-user-pass <(printf '%s\n%s\n' 'N/A' 'ACS::35001') \
       2>&1 | grep 'AUTH_FAILED,CRV1' || true
   )"
-  [ -n "$ovpn_out" ] || { echo "ERROR: no SAML challenge received" >&2; return 1; }
+  [ -n "$ovpn_out" ] || {
+    [ "$STOP" -eq 1 ] || echo "ERROR: no SAML challenge received" >&2
+    return 1
+  }
 
   # AUTH_FAILED,CRV1:R:<sid>:<state>:<url>  -- parse from the marker, not the
   # log timestamp, so this doesn't break if openvpn's log prefix changes.
@@ -149,11 +152,11 @@ connect_once() {
     return 1
   }
 
-  if open_in_local_browser "$url"; then
-    echo ">> opened the sign-in in your browser"
-  else
-    copy_to_clipboard "$url"
-    cat <<EOF
+  # Always show the URL: DISPLAY can be set without a usable browser (ssh -X,
+  # a tmux started from a desktop), and xdg-open failing in the background
+  # would then leave nothing to sign in with.
+  copy_to_clipboard "$url"
+  cat <<EOF
 
 ============================================================================
   Authenticate in your LAPTOP browser (SSH tunnel must be up:
@@ -171,7 +174,7 @@ $url
 ============================================================================
 
 EOF
-  fi
+  open_in_local_browser "$url" || true
 
   echo ">> waiting for SAML response (up to ${SAML_WAIT_SECS}s) ..."
   wait_file "$SAML_FILE" "$SAML_WAIT_SECS" || {

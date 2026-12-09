@@ -109,6 +109,10 @@ single-use, so each reconnect needs a fresh sign-in:
 
 Failed attempts are retried after 5 s, doubling up to 60 s. `Ctrl-C` stops.
 
+An unattended reconnect needs [passwordless activation](#passwordless-activation-optional):
+without it every reconnect runs `sudo` again, and once the sudo timestamp has
+expired (15 minutes by default) it stops at a password prompt.
+
 Two openvpn options make the tunnel itself sturdier than the profile's
 defaults (see `vpn-phase2.sh` for the details):
 
